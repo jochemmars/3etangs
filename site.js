@@ -171,6 +171,58 @@
   window.addEventListener('resize', sluitMenu);
   window.addEventListener('scroll', sluitMenu, true);
 
+  /* ---- formulieren ----
+     Zonder FORM_ENDPOINT opent het mailprogramma van de bezoeker met een ingevuld bericht.
+     Met een adres van een formulierdienst (die JSON aanneemt) gaat het bericht direct door. */
+  var FORM_MAIL = 'info@3etangs.com';
+  var FORM_ENDPOINT = '';
+
+  function meld(form, tekst) {
+    var s = form.querySelector('[data-form-status]');
+    if (!s) return;
+    s.textContent = tekst; s.style.display = 'block';
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || !f.matches || !f.matches('form[data-form]')) return;
+    e.preventDefault();
+    var velden = f.querySelectorAll('[name]'), regels = [], data = {};
+    for (var i = 0; i < velden.length; i++) {
+      var v = velden[i].value.trim();
+      if (!v) continue;
+      data[velden[i].name] = v;
+      regels.push(velden[i].getAttribute('data-label') + ': ' + v);
+    }
+    var boeking = f.getAttribute('data-form') === 'boeking';
+    var onderwerp = boeking ? 'Aanvraag verblijf: ' + (data.verblijf || '') : 'Vraag via de website';
+    if (data.aankomst && data.vertrek && data.vertrek <= data.aankomst) {
+      meld(f, 'De vertrekdatum moet na de aankomstdatum liggen.'); return;
+    }
+    if (FORM_ENDPOINT) {
+      data.onderwerp = onderwerp; data.taal = taal;
+      fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { if (!r.ok) throw new Error(); f.reset(); meld(f, 'Bedankt! Je bericht is verstuurd. We nemen snel contact met je op.'); })
+        .catch(function () { meld(f, 'Versturen lukte niet. Mail ons op info@3etangs.com.'); });
+      return;
+    }
+    meld(f, 'Je mailprogramma opent met je bericht. Verstuur de mail om hem bij ons te krijgen. Lukt dat niet? Mail dan naar info@3etangs.com.');
+    window.location.href = 'mailto:' + FORM_MAIL + '?subject=' + encodeURIComponent(onderwerp) + '&body=' + encodeURIComponent(regels.join('\n'));
+  });
+
+  /* verblijf alvast kiezen via Boeken.dc.html?verblijf=... */
+  (function () {
+    var m = /[?&]verblijf=([^&]+)/.exec(location.search);
+    if (!m) return;
+    var wens = decodeURIComponent(m[1]), n = 0;
+    var t = setInterval(function () {
+      var sel = document.querySelector('select[name="verblijf"]');
+      if (sel) {
+        for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === wens) sel.selectedIndex = i;
+        clearInterval(t);
+      } else if (++n > 50) clearInterval(t);
+    }, 100);
+  })();
+
   function start() { if (taal !== 'nl') laad(); else alles(); }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
