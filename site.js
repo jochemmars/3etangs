@@ -127,12 +127,12 @@
     var r = knop.getBoundingClientRect();
     var m = document.createElement('div');
     m.id = 'taalmenu'; m.setAttribute('role', 'menu');
-    m.style.cssText = 'position:fixed;z-index:1000;top:' + (r.bottom + 6) + 'px;left:' + Math.max(8, Math.min(r.left, window.innerWidth - 176)) + 'px;width:168px;background:#252525;border:1px solid #6B7075;border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.3)';
+    m.style.cssText = 'position:fixed;z-index:1000;top:' + (r.bottom + 6) + 'px;left:' + Math.max(8, Math.min(r.left, window.innerWidth - 176)) + 'px;width:168px;background:#FFFFFF;border:1px solid #E6DCCB;border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.14)';
     Object.keys(TALEN).forEach(function (t) {
       var b = document.createElement('button');
       b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', t === taal ? 'true' : 'false');
       b.textContent = TALEN[t]; b.lang = t;
-      b.style.cssText = 'display:block;width:100%;min-height:44px;text-align:left;padding:0 14px;border:0;border-radius:10px;font:500 15px Inter,sans-serif;cursor:pointer;background:' + (t === taal ? '#D3B175' : 'transparent') + ';color:' + (t === taal ? '#252525' : '#FFFFFF');
+      b.style.cssText = 'display:block;width:100%;min-height:44px;text-align:left;padding:0 14px;border:0;border-radius:10px;font:500 15px Inter,sans-serif;cursor:pointer;background:' + (t === taal ? '#286F94' : 'transparent') + ';color:' + (t === taal ? '#FFFFFF' : '#252525');
       b.addEventListener('click', function (e) { e.stopPropagation(); kies(t); });
       m.appendChild(b);
     });
@@ -143,7 +143,7 @@
   /* ---- mobiel menu ---- */
   var stijl = document.createElement('style');
   stijl.textContent = '@media (max-width:1100px){' +
-    'html.menu-open .nav-main{display:flex!important;order:5;flex:1 1 100%!important;flex-direction:column;padding:4px 0 12px;border-top:1px solid #4A4F54}' +
+    'html.menu-open .nav-main{display:flex!important;order:5;flex:1 1 100%!important;flex-direction:column;padding:4px 0 12px;border-top:1px solid #E6DCCB}' +
     'html.menu-open .nav-main a{padding:13px 0!important;font-size:17px!important}' +
     'html.menu-open .lang-btn{display:inline-flex!important;align-items:center}}';
   document.head.appendChild(stijl);
